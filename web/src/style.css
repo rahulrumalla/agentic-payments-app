@@ -98,7 +98,8 @@ a.see:hover{background:var(--hover);color:var(--ink)}
 .node{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:96px;text-align:center;transition:opacity .3s ease}
 .node b{font-weight:600}.node small{font-size:13px;color:#a3a39c;font-variant-numeric:tabular-nums;white-space:nowrap}
 .node .pic{display:grid;place-items:center;width:52px;height:46px}.node .pic svg{width:100%;height:100%}
-.node .art{--s:#ececea;--a:#fc3;--b:#3a3a35}
+/* The map and the balance card are dark in both themes. */
+.node .art,.funds .art{--rim:#ececea}
 .n-wallet{left:11%}.n-wallet .pic{width:72px;height:66px}.n-gate{left:34%}.n-eve{left:57%}
 .n-rev{left:88%;top:27%}.n-shop{left:88%;top:75%}.n-bad{left:88%}
 .node.dim{opacity:.35}
@@ -118,12 +119,11 @@ a.see:hover{background:var(--hover);color:var(--ink)}
 .stop{flex:none;min-height:40px}
 .work{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 20px 16px;min-width:0;scroll-margin:12px}
 .work>*{animation:enter .4s var(--out)}
-.art{--a:var(--gold);--b:light-dark(#fff,#57512f);--s:light-dark(#1d1d1b,#ececea)}
-.art.alt{--a:light-dark(#fff,#57512f);--b:var(--gold)}
+/* One drawing for both themes: ink lines, marigold and white. On a dark ground a thin light rim keeps the outer ink line in sight. */
+.art{--a:var(--gold);--b:#fff;--s:var(--on-accent);--rim:light-dark(#0000,#ececea);filter:drop-shadow(1px 0 var(--rim)) drop-shadow(-1px 0 var(--rim)) drop-shadow(0 1px var(--rim)) drop-shadow(0 -1px var(--rim))}
+.art.alt{--a:#fff;--b:var(--gold)}
 .art g{stroke:var(--s);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .art .a{fill:var(--a)}.art .b{fill:var(--b)}.art .k{fill:var(--s)}
-/* Whatever sits on marigold is drawn in ink: a light line on it all but disappears. `on` marks details laid over the marigold part. */
-.art:not(.alt) :is(.a,.on),.art.alt .b{stroke:var(--on-accent)}.art:not(.alt) .k.on{fill:var(--on-accent)}
 .shelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .shelf .t{aspect-ratio:1.18;border-radius:var(--r-m);background:var(--bg);display:grid;place-items:center;transition:opacity .5s ease,transform .5s var(--out)}
 .shelf.many .t{aspect-ratio:auto;height:49px}.shelf .t svg{width:70%;height:78%}.shelf .out{opacity:.1;transform:scale(.82)}
@@ -208,7 +208,7 @@ a.see:hover{background:var(--hover);color:var(--ink)}
 .panel .address{white-space:nowrap;gap:6px;min-height:32px;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--muted);font:400 12px/18px var(--mono)}
 .panel .address:hover{background:var(--hover);color:var(--ink)}
 .funds{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-m);background:var(--stage);color:#ececea}
-.funds .art{flex:none;width:52px;height:48px;--s:#ececea;--a:#fc3;--b:#3a3a35}
+.funds .art{flex:none;width:52px;height:48px}
 .balance{font:700 28px/34px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .unit{font-size:13px;line-height:18px;color:#a3a39c}
 .funds.empty p{font-size:13px;line-height:19px;color:#a3a39c}.funds.empty b{display:block;font:600 16px/24px var(--display);color:#ececea}
