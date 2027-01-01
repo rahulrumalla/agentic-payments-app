@@ -3,6 +3,7 @@ import type { Balance, Job, Kept, Session } from '../../shared/api.ts'
 import { CATALOG } from '../../shared/catalog.ts'
 import { AGENT } from '../../shared/shop.ts'
 import { post } from './engines.ts'
+import { Appearance } from './Appearance.tsx'
 import { Art } from './art.tsx'
 import { Icon } from './icons.tsx'
 
@@ -96,16 +97,16 @@ export function Account({ session, balance, agentMaySpend, onRevoke, moves, busy
             </div>
             <ul className="rules">
               <li>
-                <span><Icon name="shield" /><span>{AGENT} can spend{agentMaySpend === null && kept && <small>She stays a signer on this wallet</small>}</span></span>
+                <span><Icon name="shield" /><span>{AGENT} can spend{agentMaySpend === null && kept && <small>She's still linked to this wallet</small>}</span></span>
                 <span className="v">{agentMaySpend === null ? 'Nothing' : `Up to ${dollars(agentMaySpend)}`}{agentMaySpend !== null && onRevoke && <button className="sec" onClick={onRevoke}>Revoke</button>}</span>
               </li>
             </ul>
             <div className="bought">
               <div className="panel-head">
-                <h3>Recent</h3>
+                <h3>Recent purchases</h3>
                 <a href={`${explorer}/address/${address}`} target="_blank" rel="noreferrer">All payments<Icon name="external" /></a>
               </div>
-              {!history || history.length === 0 ? <p className="none">{history ? `Nothing yet. What ${AGENT} buys shows up here.` : 'Looking…'}</p> : (
+              {!history || history.length === 0 ? <p className="none">{history ? `Nothing yet. What ${AGENT} buys shows up here.` : 'Loading…'}</p> : (
                 <ul>
                   {history.slice(0, 3).map((job) => (
                     <li key={job.id}>
@@ -123,7 +124,7 @@ export function Account({ session, balance, agentMaySpend, onRevoke, moves, busy
         ) : (
           <div className="funds empty">
             <Art k="wallet" />
-            <p><b>No wallet yet</b>Hire {AGENT} and you get one, filled with test money.</p>
+            <p><b>No wallet yet</b>Hire {AGENT} to get one, loaded with test money.</p>
           </div>
         )}
         {keepAppId && (
@@ -131,6 +132,7 @@ export function Account({ session, balance, agentMaySpend, onRevoke, moves, busy
             <Keep appId={keepAppId} hasWallet={session !== null} busy={busy} kept={kept} onKept={onKept} onLeft={onLeft} onProblem={() => setOpen(true)} />
           </Suspense>
         )}
+        <Appearance />
       </section>
     </div>
   )

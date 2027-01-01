@@ -175,7 +175,7 @@ export function useAgent({ budget, askAbove, job }: Settings, kept: string | und
     } catch (error) {
       // The present is bought, so this is only about the fee.
       if (stop.current.asked || (error instanceof EngineError && error.replaced)) throw error
-      return flow.go('feeDue', { error: error instanceof Unsure ? 'I could not check whether it went through. Trying again will not pay twice.' : messageOf(error) })
+      return flow.go('feeDue', { error: error instanceof Unsure ? "I couldn't check whether it went through. Trying again won't pay twice." : messageOf(error) })
     }
     flow.note(FEE_LINE, fee.technical)
     await agentWasPaid()
@@ -255,7 +255,7 @@ export function useAgent({ budget, askAbove, job }: Settings, kept: string | und
       if (found === undefined) throw new Unsure(step)
       // The agent was let go, so the job ends here with whatever did happen.
       if (run.ended) return flow.go('stopped', found ? { [step]: { who: step === 'reviews' ? REVIEWS : step === 'fee' ? FEE_LINE : `${SHOP}, ${run.pick!.name}`, ...found.payment } } : {})
-      if (found === null) throw new EngineError('That payment did not go through, so nothing was paid.')
+      if (found === null) throw new EngineError("That payment didn't go through, so nothing was paid.")
       if (step === 'reviews') return reviewed(flow, found as Results['reviews'])
       if (step === 'fee') { await agentWasPaid(); return flow.go('done', { fee: { who: FEE_LINE, ...found.payment }, left: found.left }) }
       await ordered(flow, found as Results['order'], run.pick!.name)
@@ -278,7 +278,7 @@ export function useAgent({ budget, askAbove, job }: Settings, kept: string | und
     } catch (error) {
       if (id !== current.current) return
       if (error instanceof EngineError && error.replaced) setRun((r) => ({ ...r, declining: false, stage: 'replaced', error: error.message }))
-      else setRun((r) => ({ ...r, declining: false, endError: `${messageOf(error)} Your no has not been recorded yet.` }))
+      else setRun((r) => ({ ...r, declining: false, endError: `${messageOf(error)} Your answer hasn't been saved yet.` }))
     }
   }
 
@@ -338,7 +338,7 @@ export function useAgent({ budget, askAbove, job }: Settings, kept: string | und
       const paid = await agent.tip(cents).catch(async (error) => {
         const status = await agent.status().catch(() => null)
         const found = status?.tips[before]
-        if (!found) throw status ? error : new EngineError('I could not check whether the tip went through. Your wallet shows what was paid.')
+        if (!found) throw status ? error : new EngineError("I couldn't check whether the tip went through. Your wallet shows what was paid.")
         return { payment: found, left: (run.left ?? 0) - found.cents }
       })
       await agentWasPaid()

@@ -14,7 +14,7 @@ export function Intent({ job, change }: { job: string; change: (job: string) => 
         <button className="chip" aria-pressed={!template} onClick={() => { change(''); document.getElementById('job')?.focus() }}><Icon name="pencil" />My own</button>
       </div>
       <textarea id="job" aria-labelledby="want" aria-describedby="job-note" rows={3} maxLength={JOB_MAX} value={job} onChange={(e) => change(e.target.value)} placeholder="Find a present for my sister. She loves painting and her dog." />
-      <div className="foot" id="job-note"><span>Goes to Claude, so leave out personal details.</span><span className="count-chars">{job.length} / {JOB_MAX}</span></div>
+      <div className="foot" id="job-note"><span>Eve reads this, so leave out personal details.</span><span className="count-chars">{job.length} / {JOB_MAX}</span></div>
     </>
   )
 }

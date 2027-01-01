@@ -84,6 +84,6 @@ export async function choose(job: string, products: Reviewed[], judge?: Judge): 
     return { pick, by: 'claude', reason, technical: `${asked}\n\nAnswer\n  id ${pick.id}\n  reason ${reason}` }
   } catch (error) {
     console.error(`Claude did not choose: ${(error as Error).message}`)
-    return rule('Claude did not answer, so it took the best review score.', `${asked}\n\nNo usable answer, so the review score rule chose.`)
+    return rule("The AI didn't answer, so Eve took the best review score.", `${asked}\n\nNo usable answer, so the review score rule chose.`)
   }
 }
