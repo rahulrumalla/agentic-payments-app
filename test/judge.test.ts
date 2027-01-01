@@ -45,7 +45,7 @@ test('the review scores decide when there is no key, or the answer cannot be use
   for (const answer of [async () => ({ id: 'not-in-the-shop', reason: 'x' }), async () => ({ id: other.id, reason: '' }), async () => { throw new Error('offline') }]) {
     const choice = await choose(job, products, { model: 'test', choose: answer, read: async () => [] })
     assert.deepEqual([choice.by, choice.pick?.id], ['rule', best.id])
-    assert.match(choice.reason, /did not answer/)
+    assert.match(choice.reason, /didn't answer/)
   }
 })
 

@@ -16,7 +16,7 @@ import { createVendors } from './vendors.ts'
 import { Busy, Refusal, Replaced, Visitor } from './visitor.ts'
 import type { Wallet, Wallets } from './wallets.ts'
 import type { AgentWallet, Config, Kept } from '../shared/api.ts'
-import { BUDGETS, JOB_MAX, TIPS, cleanJob } from '../shared/shop.ts'
+import { AGENT, BUDGETS, JOB_MAX, TIPS, cleanJob } from '../shared/shop.ts'
 
 const HOUR = 3_600_000
 const VISIT_MS = 2 * HOUR
@@ -76,7 +76,7 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     return found && found.expiresAt > Date.now() ? found.visitor : undefined
   }
   const newcomer = async (c: Context) => {
-    if (!walletsByIp(ip(c))) throw new Refusal('You have started several test wallets. Please try again in an hour.')
+    if (!walletsByIp(ip(c))) throw new Refusal("You've started several test wallets. Please try again in an hour.")
     if (!walletsTotal('all')) throw new Refusal('Today\'s test wallets are used up. Please come back tomorrow.')
     const wallet = await wallets.create()
     await Actions.faucet.fundSync(client, { account: wallet.account.address, timeout: 30_000 })
@@ -111,32 +111,32 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
   }
   const act = <T>(action: (visitor: Visitor, input: Record<string, unknown>, c: Context) => Promise<T>) => async (c: Context) => {
     const visitor = current(c)
-    if (!visitor) throw new Refusal('This visit has ended, for example because the app restarted. Start over to go on.')
+    if (!visitor) throw new Refusal('Your session has ended, possibly because the app restarted. Start over to continue.')
     const input = await body(c)
     return c.json(await visitor.exclusive(() => action(visitor, input, c)) as object)
   }
   // Not in the queue, so the menu answers while the agent is working.
   api.post('/wallet', async (c) => {
     const visitor = current(c)
-    if (!visitor) throw new Refusal('Your visit has ended.')
+    if (!visitor) throw new Refusal('Your session has ended.')
     return c.json(await visitor.balance())
   })
   api.post('/activity', async (c) => {
     const visitor = current(c)
-    if (!visitor) throw new Refusal('Your visit has ended.')
+    if (!visitor) throw new Refusal('Your session has ended.')
     return c.json(ledger.history(visitor.wallet.account.address).slice(0, 4))
   })
   api.post('/start', async (c) => {
     const { budget, askAbove, kept, job: wanted, replace } = await body(c)
     const job = cleanJob(wanted)
-    if (!job) throw new Refusal(`Tell your agent what to look for, in up to ${JOB_MAX} characters.`)
+    if (!job) throw new Refusal(`Tell ${AGENT} what to look for, in up to ${JOB_MAX} characters.`)
     if (!BUDGETS.includes(budget as number)) throw new Refusal('Pick one of the budgets shown.')
     // Left out, the agent asks every time.
     const ask = askAbove === undefined ? 0 : askAbove
     if (ask !== null && !(Number.isInteger(ask) && (ask as number) >= 0 && (ask as number) <= Math.max(...BUDGETS))) throw new Refusal('Pick when the agent should ask you.')
     const here = current(c)
     // Never swap a kept wallet for a new one without saying so.
-    if (kept && here?.wallet.account.address !== kept) throw new Refusal('Your visit has ended. Reload the page to get your wallet back.')
+    if (kept && here?.wallet.account.address !== kept) throw new Refusal('Your session has ended. Reload the page to get your wallet back.')
     const visitor = here ?? (await newcomer(c))
     return c.json(await visitor.exclusive(() => visitor.start({ budget: budget as number, askAbove: ask as number | null }, job, replace === true)))
   })
@@ -193,9 +193,9 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     if (error instanceof Replaced) return c.json({ error: error.message, replaced: true }, 409)
     if (error instanceof Busy) return c.json({ error: error.message, busy: true }, 409)
     if (error instanceof Refusal) return c.json({ error: error.message }, 409)
-    if (error.name === 'PaymentLimitExceededError') return c.json({ error: 'That is more than your agent has left.' }, 409)
+    if (error.name === 'PaymentLimitExceededError') return c.json({ error: `That's more than ${AGENT} has left.` }, 409)
     console.error(error)
-    return c.json({ error: 'The test network did not answer as expected. Please try again.' }, 502)
+    return c.json({ error: "The test network didn't respond as expected. Please try again." }, 502)
   })
 
   app.get('/health', (c) => c.json({ ok: true, wallets: wallets.kind }))
@@ -213,7 +213,7 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     try {
       return c.json({ address, cents: await agentCents(), jobs: ledger.jobs(address) } satisfies AgentWallet)
     } catch {
-      return c.json({ error: 'The test network did not answer.' }, 502)
+      return c.json({ error: "The test network didn't respond." }, 502)
     }
   })
   app.route('/api', api)

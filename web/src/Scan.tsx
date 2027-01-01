@@ -28,7 +28,7 @@ export function Scan({ found, likes }: { found: Search; likes: readonly string[]
   const liked = CATALOG.filter((p) => likes.includes(p.category) && !chosen.has(p.id))
   const shelf = [...spread(other, 10, 97).map((p) => ({ p, lasts: 0 })), ...spread(liked, 8, 31).map((p, i) => ({ p, lasts: i < 4 ? 1 : 2 })), ...found.shortlist.map((p) => ({ p, lasts: 3 }))]
   const mixed = shelf.map((item, i) => ({ item, at: (i * 7) % shelf.length })).sort((a, b) => a.at - b.at).map((x) => x.item)
-  const [n, what] = [[found.total, 'presents in the shop'], [found.matched, `for ${likesText(likes)}`], [found.inRange, `between ${money(found.low)} and ${money(found.high)}`]][round] as [number, string]
+  const [n, what] = [[found.total, 'items in the shop'], [found.matched, `for ${likesText(likes)}`], [found.inRange, `between ${money(found.low)} and ${money(found.high)}`]][round] as [number, string]
   return (
     <>
       <div className="count"><b>{count(n)}</b><span>{what}</span></div>

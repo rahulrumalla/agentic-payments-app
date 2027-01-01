@@ -61,11 +61,11 @@ function Panel({ hasWallet, busy, kept, onKept, onLeft, onProblem }: Props) {
 
   const submitEmail = (event: FormEvent) => {
     event.preventDefault()
-    void attempt(async () => { await sendCode({ email }); setStep('code') }, 'The code could not be sent. Check the address and try again.')
+    void attempt(async () => { await sendCode({ email }); setStep('code') }, 'The code didn\'t send. Check the address and try again.')
   }
   const submitCode = (event: FormEvent) => {
     event.preventDefault()
-    void attempt(() => loginWithCode({ code }), 'That code did not work. Check it, or ask for a new one.')
+    void attempt(() => loginWithCode({ code }), 'That code didn\'t work. Check it, or ask for a new one.')
   }
   const signOut = () => attempt(async () => {
     // The server forgets the visit first, so a failed sign-out never leaves the wallet open to the next person.
@@ -91,7 +91,7 @@ function Panel({ hasWallet, busy, kept, onKept, onLeft, onProblem }: Props) {
   if (busy) return hasWallet ? <ul className="menu"><li><button disabled><span>Keep this wallet<small>Ready once {AGENT} has finished</small></span></button></li></ul> : null
   if (authenticated) return (
     <section className="keep" aria-label="Keep this wallet">
-      <p role="status">{working ? 'Linking the wallet to you…' : 'You are signed in, but the wallet is not linked yet.'}</p>
+      <p role="status">{working ? 'Linking the wallet to you…' : "You're signed in, but the wallet isn't linked yet."}</p>
       {problem}
       {!working && <div className="row"><button className="sec" onClick={claim}>Try again</button><button className="ghost" onClick={signOut}>Sign out</button></div>}
     </section>
@@ -123,7 +123,7 @@ function Panel({ hasWallet, busy, kept, onKept, onLeft, onProblem }: Props) {
         {step === 'code' && <button className="ghost" onClick={() => { setStep('email'); setError('') }}>Use another email or get a new code</button>}
         <button className="ghost" onClick={() => { setStep('closed'); setError('') }}>Not now</button>
       </div>
-      <p className="small muted">Privy handles the sign-in and stores your email for it.</p>
+      <p className="small muted">Privy handles sign-in and stores your email.</p>
     </section>
   )
 }

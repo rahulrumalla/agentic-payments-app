@@ -32,7 +32,7 @@ export function Receipt({ run, budget }: { run: ReturnType<typeof useAgent>['run
         {held && <div className="line pending"><span>{run.order ? (unsure ? `${AGENT}'s fee, being checked` : `${AGENT}'s fee, not paid yet`) : `${AGENT}'s fee, held until she buys`}</span><span className="paid">{money(FEE)}<span className="see" /></span></div>}
         {over && !unsure && run.stage !== 'busy' && !run.order && <div className="line pending"><span>{AGENT}'s fee, nothing bought</span><span className="paid">$0.00<span className="see" /></span></div>}
       </div>
-      <div className="line total"><span>{unsure ? 'Left, if it did not go through' : over ? 'Not spent, still yours' : 'Left to spend on the job'}</span><span key={yours} className="figure">{cash(over || !held ? yours : yours - FEE)}</span></div>
+      <div className="line total"><span>{unsure ? "Left, if it didn't go through" : over ? 'Not spent, still yours' : 'Left to spend on the job'}</span><span key={yours} className="figure">{cash(over || !held ? yours : yours - FEE)}</span></div>
     </section>
   )
 }

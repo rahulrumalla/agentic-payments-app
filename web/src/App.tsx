@@ -66,12 +66,12 @@ export function App() {
   return (
     <main>
       <header className="top">
-        <span className="demo">Demo with test money</span>
+        <span className="demo">Test money only</span>
         <Account session={session} balance={balance} agentMaySpend={mayStillSpend} moves={moves} onRevoke={over && !run.ended && !run.stopping ? () => void agent.letGo() : undefined} busy={busy} keepAppId={config?.keepAppId ?? null} kept={kept} onKept={onKept} onLeft={() => { setKept(null); agent.forget() }} />
       </header>
       <div>
         <h1>Meet Eve, <span>your AI shopping agent</span></h1>
-        <p className="lede">Say who the present is for and set a budget. {AGENT} can't break your rules.</p>
+        <p className="lede">Tell {AGENT} who it's for and set a budget. She can't break your rules.</p>
       </div>
 
       <div className="cols">
@@ -81,7 +81,7 @@ export function App() {
               <Intent job={settings.job} change={(job) => change({ job })} />
               <Guardrails spend={spend} change={change} />
               <button className="pri hire" disabled={!ready} onClick={hire}>Hire {AGENT}<Icon name="arrow" /></button>
-              <p className="why">{ready ? `${money(FEE)} fee, paid last and only if she buys something.` : 'First say what you want, in a few words.'}</p>
+              <p className="why">{ready ? `${money(FEE)} fee, charged only if she buys something.` : `First tell ${AGENT} what you're looking for.`}</p>
             </>
           ) : (
             <>
@@ -96,7 +96,7 @@ export function App() {
       </div>
 
       <footer>
-        <p>This is a demo. The money is test money with no real value, and the shop, its products and ratings are made up.</p>
+        <p>A live demo on a test network. The money has no real value, and the shop, its products and ratings are made up.</p>
         <p>Built by <a href="https://rahulrumalla.com" target="_blank" rel="noreferrer">Rahul Rumalla</a></p>
       </footer>
     </main>

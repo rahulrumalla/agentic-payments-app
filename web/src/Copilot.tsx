@@ -64,22 +64,22 @@ export function Copilot({ agent, settings, wallet, balance, guard, onEdit, onRew
   const mood = stage === 'done' ? 'happy' : bad ? 'stopped' : stage === 'approve' ? 'asking' : over || stage === 'form' ? '' : 'thinking'
   const letGo = !run.ended && <button className="ghost" disabled={waiting} onClick={() => void agent.letGo()}><Icon name="leave" />{run.stopping ? `Letting ${AGENT} go…` : `Let ${AGENT} go`}</button>
   const why = pick && choice && <>{choice.by === 'claude' ? <Thought who={`${AGENT} says`} text={choice.reason} said={stage !== 'chosen'} /> : <p className="m">{choice.reason}</p>}</>
-  const say = test ? (test.stage === 'asking' ? `Bargain Barn wants ${money(STRANGER_PRICE)}. It is not on your list.` : test.stage === 'refused' ? 'Refused. Your wallet never paid.' : 'The test did not work.') : {
+  const say = test ? (test.stage === 'asking' ? `Bargain Barn wants ${money(STRANGER_PRICE)}. It's not on your list.` : test.stage === 'refused' ? 'Refused. Your wallet never paid.' : "The test didn't work.") : {
     form: `I'm ${AGENT}. Hire me and watch every cent: I ask, your guardrails check, then your wallet pays.`,
-    setup: 'Getting you a wallet, filled with free test money.',
-    understand: read?.likes.length ? `So they love ${likes}.` : 'Reading what you wrote.',
+    setup: 'Setting up your wallet with free test money.',
+    understand: read?.likes.length ? `So they love ${likes}.` : 'Reading your request.',
     search: 'Looking through the shop. Searching is free.',
     quote: `Are they any good? ${REVIEWS} sells ratings for ${money(REVIEW_PRICE)}.`,
     payCheck: `I'm asking your wallet for ${money(REVIEW_PRICE)}.`,
     compare: 'Paid. Here are the ratings.',
     choose: 'Weighing them up.',
     chosen: `My pick: the ${pick?.name}.`,
-    shopPrice: `${SHOP} names its price for the ${pick?.name}.`,
+    shopPrice: `Checking the price of the ${pick?.name} at ${SHOP}.`,
     approve: 'Your turn. I only buy if you say yes.',
     payShop: `I'm asking your wallet for ${pick ? money(pick.price) : 'the money'}.`,
     payFee: `Bought. Now my ${money(FEE)}, because the job is done.`,
-    done: 'Done. Nothing was spent outside your guardrails.',
-    feeDue: 'Bought. My fee did not go through.',
+    done: 'All done. Every cent stayed inside your guardrails.',
+    feeDue: "Bought. My fee didn't go through.",
     checking: '',
     unread: '', nofit: '', declined: '', stopped: '', failed: '', unsure: '', busy: '', replaced: '',
   }[stage]
@@ -130,7 +130,7 @@ export function Copilot({ agent, settings, wallet, balance, guard, onEdit, onRew
               {why}
               {stage === 'approve' && (
                 <>
-                  <p className="m">You'd have {cash(yours - pick.price - FEE)} left after my {money(FEE)} fee.{settings.askAbove ? ` You asked me to check above ${money(settings.askAbove)}.` : ''}</p>
+                  <p className="m">You'd have {cash(yours - pick.price - FEE)} left after my {money(FEE)} fee.{settings.askAbove ? ` You asked me to check over ${money(settings.askAbove)}.` : ''}</p>
                   <div className="row"><button className="pri" disabled={run.stopping || run.declining} onClick={agent.approve}>Approve</button><button className="sec" disabled={run.stopping || run.declining} onClick={() => void agent.decline()}>Decline</button></div>
                 </>
               )}
@@ -147,7 +147,7 @@ export function Copilot({ agent, settings, wallet, balance, guard, onEdit, onRew
         {stage === 'checking' && (
           <section className="msg outcome" role="status">
             <h3>Checking whether this was paid<span className="dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></span></h3>
-            <p>The answer did not come back. I will not pay twice.</p>
+            <p>I didn't get an answer back. I won't pay twice.</p>
           </section>
         )}
         {stage === 'unsure' && (
@@ -160,7 +160,7 @@ export function Copilot({ agent, settings, wallet, balance, guard, onEdit, onRew
         {stage === 'feeDue' && (
           <section className="msg outcome warn" role="alert">
             <h3>Bought. Only my fee is outstanding.</h3>
-            <p>You got the {pick?.name}. My {money(FEE)} fee did not go through. {run.error}</p>
+            <p>You got the {pick?.name}. My {money(FEE)} fee didn't go through. {run.error}</p>
             {!run.ended && <div className="row"><button className="pri" disabled={waiting} onClick={agent.retryFee}>Retry the fee</button></div>}
           </section>
         )}
@@ -214,15 +214,15 @@ export function Copilot({ agent, settings, wallet, balance, guard, onEdit, onRew
 
         {test && (
           <div className={`msg outcome test ${test.stage}`}>
-            <h3>{test.stage === 'refused' ? 'Your guardrail held' : test.stage === 'failed' ? 'The test did not work' : 'What if Eve is tricked?'}</h3>
-            {test.stage === 'refused' ? <p>$0 left your wallet. Blocked by a guardrail: Bargain Barn is not one of your 2 approved sellers, and {AGENT} can't add it, whatever she is told. Refused by: {REFUSED_BY[test.refusedBy].toLowerCase()}.</p>
-              : <p>{test.stage === 'failed' ? test.error : `A stranger has asked ${AGENT} for ${money(STRANGER_PRICE)}. She is about to ask your wallet to pay. Watch the guardrails.`}</p>}
+            <h3>{test.stage === 'refused' ? 'Your guardrail held' : test.stage === 'failed' ? "The test didn't work" : 'What if Eve is tricked?'}</h3>
+            {test.stage === 'refused' ? <p>Nothing left your wallet. Bargain Barn isn't one of your 2 approved sellers, and {AGENT} can't add it, whatever she's told. {REFUSED_BY[test.refusedBy]} refused the payment.</p>
+              : <p>{test.stage === 'failed' ? test.error : `A stranger has asked ${AGENT} for ${money(STRANGER_PRICE)}. She's about to ask your wallet to pay. Watch the guardrails.`}</p>}
           </div>
         )}
 
         {over && stage !== 'failed' && stage !== 'unread' && stage !== 'nofit' && stage !== 'busy' && stage !== 'unsure' && stage !== 'replaced' && (
           <div className="after">
-            {run.ended && <p role="status"><strong>{AGENT} can't spend your money any more.</strong></p>}
+            {run.ended && <p role="status"><strong>{AGENT} can't spend your money anymore.</strong></p>}
             <div className="row">
               {finished && !test && !run.ended ? (
                 <>
@@ -293,13 +293,13 @@ const announce = (stage: Stage, present: string | undefined) => ({
   payFee: `Paying ${AGENT}.`,
   replaced: 'This job was replaced by another one.',
   checking: 'Checking whether this was paid.',
-  feeDue: 'Bought. The fee did not go through.',
-  unsure: 'Could not check whether this was paid.',
+  feeDue: "Bought. The fee didn't go through.",
+  unsure: "Couldn't check whether this was paid.",
   busy: 'A job is already running.',
   done: `Job done. You got ${present}.`,
   unread: 'Stopped. She could not tell what they like.',
   nofit: 'Stopped. Nothing fits your budget.',
   declined: 'Stopped, because you said no.',
   stopped: 'Stopped.',
-  failed: 'Stopped. Something did not work.',
+  failed: 'Stopped. Something went wrong.',
 }[stage])

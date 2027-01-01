@@ -204,7 +204,7 @@ export class Visitor {
       return { refusedBy, technical: `POST /bargainbarn/order\n\n402 Payment Required, $${STRANGER_PRICE / 100}\n\n${why}` }
     }
     console.error('A payment outside the rules went through. Check the wallet policy.')
-    throw new Refusal('That payment went through, so the rule did not hold. Please tell the owner of this page.')
+    throw new Refusal('That payment went through, so the rule didn\'t hold. Please tell the site owner.')
   }
 
   async balance() {
