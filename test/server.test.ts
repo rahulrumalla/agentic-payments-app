@@ -6,7 +6,7 @@ import test from 'node:test'
 import { createApp } from '../server/app.ts'
 import { createTempoClient, type TempoClient } from '../server/chain.ts'
 import { createLedger } from '../server/ledger.ts'
-import { createLimiter } from '../server/limits.ts'
+import { createLimiter, visitorKey } from '../server/limits.ts'
 import { localWallets, type Keeper, type Wallet } from '../server/wallets.ts'
 import { CATALOG, MAX_PRICE, reviewScore } from '../shared/catalog.ts'
 import { BUDGETS, TEMPLATES, cleanJob, pickBest, readRequest, searchShop } from '../shared/shop.ts'
@@ -174,4 +174,18 @@ test('the request cannot change the spend policies', async () => {
   assert.deepEqual((await (await send('/api/understand', run, cookie)).json() as { likes: string[] }).likes, ['coffee'])
   const found = await (await send('/api/search', run, cookie)).json() as { high: number }
   assert.equal(found.high, 3945)
+})
+
+test('addresses from one IPv6 network share a limit', () => {
+  assert.equal(visitorKey('2001:db8:1:2:aaaa::1'), visitorKey('2001:0DB8:0001:0002::ffff'))
+  assert.notEqual(visitorKey('2001:db8:1:2::1'), visitorKey('2001:db8:1:3::1'))
+  assert.equal(visitorKey('2001:db8::1'), '2001:db8:0:0::/64')
+  assert.equal(visitorKey('::1'), '0:0:0:0::/64')
+  assert.equal(visitorKey('::ffff:203.0.113.7'), '203.0.113.7')
+  assert.equal(visitorKey('203.0.113.7'), '203.0.113.7')
+})
+
+test('a body that is not an object is turned away, not treated as a fault', async () => {
+  const res = await app.request('/api/start', { method: 'POST', body: 'null', headers: { 'content-type': 'application/json', 'x-test-ip': 'null-body' } })
+  assert.equal(res.status, 409)
 })

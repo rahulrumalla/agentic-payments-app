@@ -3,6 +3,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
+import { compress } from 'hono/compress'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { secureHeaders } from 'hono/secure-headers'
 import { Actions } from 'viem/tempo'
@@ -10,7 +11,7 @@ import { PATH_USD, createTempoClient, unitsToCents, type TempoClient } from './c
 import { generatePrivateKey, privateKeyToAddress } from 'viem/accounts'
 import { createLedger, type Ledger } from './ledger.ts'
 import type { Judge } from './judge.ts'
-import { createLimiter } from './limits.ts'
+import { createLimiter, visitorKey } from './limits.ts'
 import { createVendors } from './vendors.ts'
 import { Busy, Refusal, Replaced, Visitor } from './visitor.ts'
 import type { Wallet, Wallets } from './wallets.ts'
@@ -57,7 +58,7 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
   const vendorCallsByIp = createLimiter(60, 60_000)
   /** Empty when the app is called without a network connection, as the tests do. */
   const connection = (c: Context) => { try { return getConnInfo(c).remote.address } catch { return undefined } }
-  const ip = (c: Context) => (clientIpHeader && c.req.header(clientIpHeader)) || connection(c) || 'unknown'
+  const ip = (c: Context) => visitorKey((clientIpHeader && c.req.header(clientIpHeader)) || connection(c) || 'unknown')
 
   const app = new Hono()
   app.use(secureHeaders({ contentSecurityPolicy: {
@@ -103,7 +104,11 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     if (!c.req.header('content-type')?.startsWith('application/json')) return c.json({ error: 'Send JSON.' }, 415)
     await next()
   })
-  const body = async (c: Context) => (await c.req.json().catch(() => ({}))) as Record<string, unknown>
+  // Valid JSON that is not an object, such as `null`, counts as nothing sent.
+  const body = async (c: Context): Promise<Record<string, unknown>> => {
+    const sent: unknown = await c.req.json().catch(() => null)
+    return sent && typeof sent === 'object' ? (sent as Record<string, unknown>) : {}
+  }
   const act = <T>(action: (visitor: Visitor, input: Record<string, unknown>, c: Context) => Promise<T>) => async (c: Context) => {
     const visitor = current(c)
     if (!visitor) throw new Refusal('This visit has ended, for example because the app restarted. Start over to go on.')
@@ -220,6 +225,12 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     await next()
   })
   app.route('/vendors', vendors)
+  app.use(compress())
+  app.use('/assets/*', async (c, next) => {
+    await next()
+    // The build names each of these files after its contents, so a browser can keep it.
+    if (c.res.ok) c.header('cache-control', 'public, max-age=31536000, immutable')
+  })
   app.use(serveStatic({ root: './dist' }))
   return app
 }
