@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BUDGETS, money } from '../../shared/shop.ts'
 import { Icon, type IconName } from './icons.tsx'
+import { Seg } from './Seg.tsx'
 import type { Settings } from './useAgent.ts'
 
 export type Spend = Pick<Settings, 'budget' | 'askAbove'>
@@ -23,10 +24,6 @@ export const save = (spend: Spend) => {
   } catch { /* Without storage, the settings last for this visit. */ }
 }
 
-function Seg<T extends string | number>({ label, options, value, pick }: { label: string; options: { value: T; label: string }[]; value: T; pick: (value: T) => void }) {
-  return <div className="seg" role="group" aria-label={label}>{options.map((o) => <button key={o.value} aria-pressed={o.value === value} onClick={() => pick(o.value)}>{o.label}</button>)}</div>
-}
-
 type Props = { spend: Spend; change: (part: Partial<Spend>) => void }
 
 /** The spend policies, set right where the job is described. */
@@ -45,8 +42,8 @@ export function Guardrails({ spend, change }: Props) {
   return (
     <>
       <ul className="rules" aria-label="Your guardrails">
-        <li><span><Icon name="wallet" />Spend up to</span><Seg label="Budget, fee included" value={budget} pick={spendUpTo} options={BUDGETS.map((b) => ({ value: b, label: money(b) }))} /></li>
-        <li><span><Icon name="hand" />Ask me first</span><Seg label="Ask me before buying" value={mode} pick={(m) => change({ askAbove: m === 'never' ? null : m === 'always' ? 0 : cents })} options={[{ value: 'always', label: 'Always' }, { value: 'above', label: 'Above $' }, { value: 'never', label: 'Never' }]} /></li>
+        <li><span><Icon name="wallet" />Spend up to</span><Seg aria-label="Budget, fee included" value={budget} pick={spendUpTo} options={BUDGETS.map((b) => ({ value: b, label: money(b) }))} /></li>
+        <li><span><Icon name="hand" />Ask me first</span><Seg aria-label="Ask me before buying" value={mode} pick={(m) => change({ askAbove: m === 'never' ? null : m === 'always' ? 0 : cents })} options={[{ value: 'always', label: 'Always' }, { value: 'above', label: 'Above $' }, { value: 'never', label: 'Never' }]} /></li>
         {mode === 'above' && (
           <li>
             <span><Icon name="card" /><label htmlFor="above">Ask me above</label></span>

@@ -82,8 +82,8 @@ function Panel({ hasWallet, busy, kept, onKept, onLeft, onProblem }: Props) {
     return (
       <section className="keep account-row" aria-label="Your sign-in">
         <span className="initial" aria-hidden="true">{(address?.[0] ?? '?').toUpperCase()}</span>
-        <div><b title={address}>{address ?? 'Your sign-in'}</b><small>Wallet saved</small></div>
-        <button className="ghost" disabled={working || busy} onClick={signOut}>Sign out</button>
+        <b title={address}>{address ?? 'Your sign-in'}</b>
+        <button className="icon-button" aria-label="Sign out" title="Sign out" disabled={working || busy} onClick={signOut}><Icon name="leave" /></button>
         {problem}
       </section>
     )

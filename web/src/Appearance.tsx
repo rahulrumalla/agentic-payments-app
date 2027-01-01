@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Seg } from './Seg.tsx'
 
 type Theme = 'light' | 'dark'
 
@@ -22,9 +23,7 @@ export function Appearance() {
   return (
     <div className="appearance">
       <h3 id="appearance">Appearance</h3>
-      <div className="seg" role="group" aria-labelledby="appearance">
-        {(['light', 'dark'] as const).map((t) => <button key={t} aria-pressed={theme === t} onClick={() => pick(t)}>{t === 'light' ? 'Light' : 'Dark'}</button>)}
-      </div>
+      <Seg aria-labelledby="appearance" value={theme} pick={pick} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
     </div>
   )
 }

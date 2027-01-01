@@ -101,7 +101,7 @@ export function Copilot({ agent, settings, wallet, balance, guard, onEdit, onRew
         {stage === 'form' && (
           <>
             <div className="count"><b>{CATALOG.length.toLocaleString('en-US')}</b><span>items to look through</span></div>
-            <div className="shelf" aria-hidden="true">{IDLE.map((k, i) => <div className="t" key={i}><Art k={k} alt={i >= 14} /></div>)}</div>
+            <div className="shelf idle" aria-hidden="true">{IDLE.map((k, i) => <div className="t" key={i}><Art k={k} alt={i >= 14} /><span className="name">{k[0].toUpperCase() + k.slice(1)}</span></div>)}</div>
           </>
         )}
         {(stage === 'understand' || stage === 'setup') && read && read.likes.length > 0 && (
