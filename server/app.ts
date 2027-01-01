@@ -5,6 +5,7 @@ import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { compress } from 'hono/compress'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
+import { HTTPException } from 'hono/http-exception'
 import { secureHeaders } from 'hono/secure-headers'
 import { Actions } from 'viem/tempo'
 import { PATH_USD, createTempoClient, unitsToCents, type TempoClient } from './chain.ts'
@@ -35,11 +36,11 @@ type Options = {
   walletsPerHourPerVisitor?: number
   walletsPerDay?: number
   /** Each one costs the owner of the API key a little, so they are capped. */
-  judgingsPerHourPerVisitor?: number
+  judgingsPerDayPerVisitor?: number
   judgingsPerDay?: number
 }
 
-export function createApp({ wallets, ledger = createLedger(), client = createTempoClient(), secretKey = randomBytes(32).toString('hex'), production = false, clientIpHeader, walletsPerHourPerVisitor = 5, walletsPerDay = 300, judge, judgingsPerHourPerVisitor = 60, judgingsPerDay = 1000 }: Options) {
+export function createApp({ wallets, ledger = createLedger(), client = createTempoClient(), secretKey = randomBytes(32).toString('hex'), production = false, clientIpHeader, walletsPerHourPerVisitor = 5, walletsPerDay = 300, judge, judgingsPerDayPerVisitor = 20, judgingsPerDay = 100 }: Options) {
   // Nobody holds the key to this address. Payments to it are meant to be refused.
   const stranger = privateKeyToAddress(generatePrivateKey())
   // Every open page asks for the agent's balance, so they share one answer for a moment.
@@ -51,8 +52,7 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
   const visitors = new Map<string, { visitor: Visitor; expiresAt: number }>()
   const walletsByIp = createLimiter(walletsPerHourPerVisitor, HOUR)
   const walletsTotal = createLimiter(walletsPerDay, 24 * HOUR)
-  const judgingByIp = createLimiter(judgingsPerHourPerVisitor, HOUR)
-  const judgingTotal = createLimiter(judgingsPerDay, 24 * HOUR)
+  const judgingByIp = createLimiter(judgingsPerDayPerVisitor, 24 * HOUR)
   const callsByIp = createLimiter(120, 60_000)
   // The sellers are public, and checking a payment costs a call to the network.
   const vendorCallsByIp = createLimiter(60, 60_000)
@@ -141,7 +141,9 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     return c.json(await visitor.exclusive(() => visitor.start({ budget: budget as number, askAbove: ask as number | null }, job, replace === true)))
   })
   // Each use of Claude costs the owner of its key, so past the cap the app's own rules take over.
-  const allowed = (c: Context) => (judge && judgingByIp(ip(c)) && judgingTotal('all') ? judge : undefined)
+  // Asked only when Claude is about to be called, so a step that is refused uses up nothing.
+  // The day's total is kept in the ledger, so a restart does not hand out a new one.
+  const allowed = (c: Context) => () => (judge && judgingByIp(ip(c)) && ledger.spendJudging(judgingsPerDay) ? judge : undefined)
   // Steps name their job, and are checked when their turn comes.
   const step = <T>(action: (visitor: Visitor, input: Record<string, unknown>, c: Context) => Promise<T>) => act((v, input, c) => { v.check(input.job); return action(v, input, c) })
   api.post('/understand', step((v, _input, c) => v.understand(allowed(c))))
@@ -190,6 +192,7 @@ export function createApp({ wallets, ledger = createLedger(), client = createTem
     return c.json({})
   })
   api.onError((error, c) => {
+    if (error instanceof HTTPException && error.status === 413) return c.json({ error: 'That request is too long.' }, 413)
     if (error instanceof Replaced) return c.json({ error: error.message, replaced: true }, 409)
     if (error instanceof Busy) return c.json({ error: error.message, busy: true }, 409)
     if (error instanceof Refusal) return c.json({ error: error.message }, 409)

@@ -7,7 +7,7 @@ import type { Job } from '../shared/api.ts'
 const PER_WALLET = 10
 const WALLETS = 1000
 
-type Saved = { jobs: Record<string, number>; localAgent?: Address; history?: Record<string, Job[]> }
+type Saved = { jobs: Record<string, number>; localAgent?: Address; history?: Record<string, Job[]>; judged?: { day: string; calls: number } }
 
 /** Remembers how many jobs the agent was paid for. Its balance is not here, because that is read from the network. */
 export function createLedger(file?: string) {
@@ -32,6 +32,15 @@ export function createLedger(file?: string) {
       saved.jobs[agent] = (saved.jobs[agent] ?? 0) + 1
       // The fee is already paid by now, so a full disk must not turn the job away.
       try { save() } catch (error) { console.error('The job count was not saved.', error) }
+    },
+    /** Counts one call to Claude against today's total (UTC). False once the total is used up. */
+    spendJudging: (limit: number, now = new Date()) => {
+      const day = now.toISOString().slice(0, 10)
+      const calls = saved.judged?.day === day ? saved.judged.calls : 0
+      if (calls >= limit) return false
+      saved.judged = { day, calls: calls + 1 }
+      try { save() } catch (error) { console.error('The count of calls to Claude was not saved.', error) }
+      return true
     },
     history: (wallet: Address) => saved.history?.[wallet] ?? [],
     /** Adds a job to a wallet's list, or brings it up to date. Newest first. */

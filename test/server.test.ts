@@ -189,3 +189,29 @@ test('a body that is not an object is turned away, not treated as a fault', asyn
   const res = await app.request('/api/start', { method: 'POST', body: 'null', headers: { 'content-type': 'application/json', 'x-test-ip': 'null-body' } })
   assert.equal(res.status, 409)
 })
+
+test('a refused step uses none of the day\'s calls to Claude, and the count survives a restart', async () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'ledger-')), 'agent.json')
+  let calls = 0
+  const judge = { model: 'test', read: async () => { calls++; return ['coffee'] }, choose: async () => ({ id: '', reason: '' }) }
+  const visit = async (ip: string) => {
+    const capped = createApp({ wallets: localWallets(), client: offline, clientIpHeader: 'x-test-ip', ledger: createLedger(file), judge, judgingsPerDay: 2 })
+    const send = (path: string, body: unknown, cookie = '') => capped.request(path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'x-test-ip': ip, cookie } })
+    const start = await send('/api/start', { job, budget: 4000 })
+    const { job: id } = await start.json() as { job: string }
+    const understand = () => send('/api/understand', { job: id }, cookieOf(start))
+    const first = await (await understand()).json() as { by: string }
+    for (let i = 0; i < 3; i++) assert.equal((await understand()).status, 409)
+    return first.by
+  }
+  assert.equal(await visit('1'), 'claude')
+  assert.equal(await visit('2'), 'claude')
+  assert.equal(await visit('3'), 'rule')
+  assert.equal(calls, 2)
+})
+
+test('invisible characters are dropped, and an oversized request is called too long', async () => {
+  assert.equal(cleanJob('tea\u{E0100}\uFE0F lover\uD800'), 'tea lover')
+  const big = await post('/api/start', { job: 'x'.repeat(5000), budget: 4000 })
+  assert.equal(big.status, 413)
+})
