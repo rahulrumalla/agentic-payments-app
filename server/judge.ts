@@ -26,8 +26,8 @@ export function claudeJudge(client: Anthropic, model = 'claude-haiku-5-5'): Judg
   const ask = async <T>(system: string, content: unknown, properties: Record<string, unknown>) => {
     const message = await client.messages.create({
       model,
-      // Room for the model to think before it answers.
-      max_tokens: 4000,
+      // Room for the model to think before it answers, and a ceiling on what one call can cost.
+      max_tokens: 1000,
       system,
       messages: [{ role: 'user', content: JSON.stringify(content) }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object', properties, required: Object.keys(properties), additionalProperties: false } } },
@@ -70,6 +70,9 @@ export async function understand(job: string, judge?: Judge): Promise<Understand
   }
 }
 
+/** The reason is shown as the agent's own words, so it has to be one plain line with no links or hidden characters. */
+const plain = (reason: string) => !/[\p{Cc}\p{Default_Ignorable_Code_Point}\u2028\u2029]|:\/\/|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b/iu.test(reason)
+
 /** Asks the judge, if there is one, and falls back to the review scores if its answer cannot be used. */
 export async function choose(job: string, products: Reviewed[], judge?: Judge): Promise<ChoiceResult> {
   const best = pickBest(products)
@@ -81,6 +84,7 @@ export async function choose(job: string, products: Reviewed[], judge?: Judge): 
     const pick = products.find((p) => p.id === answer.id)
     const reason = String(answer.reason ?? '').trim().slice(0, 240)
     if (!pick || !reason) throw new Error('the answer was not on the shortlist')
+    if (!plain(reason)) throw new Error('the reason was not one plain line')
     return { pick, by: 'claude', reason, technical: `${asked}\n\nAnswer\n  id ${pick.id}\n  reason ${reason}` }
   } catch (error) {
     console.error(`Claude did not choose: ${(error as Error).message}`)

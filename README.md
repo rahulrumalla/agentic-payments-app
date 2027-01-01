@@ -25,7 +25,7 @@ Open the same address. The page updates as you save, and the app restarts when a
 
 - **Light or dark:** in the wallet menu. It follows the device until picked, and the pick is remembered in the browser.
 
-The budget and the asking rule are remembered in the browser, and are locked while the agent works. The request only steers which present is picked: it can't change a policy, the approval or who gets paid. Hardening it further against prompt injection is still to do.
+The budget and the asking rule are remembered in the browser, and are locked while the agent works. The request only steers which present is picked: it can't change a policy, the approval or who gets paid. It reaches Claude as data, apart from its instructions, and Claude's reason is shown only if it is one plain line without links.
 
 ## Let Claude read the request and pick the present
 
@@ -33,7 +33,7 @@ Add a line to `.env` with a key from the Claude Console, then restart:
 
     ANTHROPIC_API_KEY=your key
 
-Claude Haiku then turns the request into up to three of the shop's categories, and later picks one present from the shortlist and says why. Its answers are limited to those lists, and it never sees a wallet or a spend policy. Each use is billed to your key, so a job makes two and they are capped at 60 an hour per visitor and 1,000 a day. Without a key, past the cap or if Claude doesn't answer, the app matches words in the request and takes the best review score. `JUDGE_MODEL` picks a different Claude model. The startup line in the terminal says which is in use.
+Claude Haiku then turns the request into up to three of the shop's categories, and later picks one present from the shortlist and says why. Its answers are limited to those lists, and it never sees a wallet or a spend policy. Each use is billed to your key. A job makes two, and they are capped at 20 a day per address and 100 a day in all (`JUDGINGS_PER_DAY` changes the total, and `0` turns Claude off). An answer can be at most 1,000 tokens, so at Haiku 5.5's list price the worst day costs about 6 cents. For a limit that holds whatever the app does, set a monthly spend limit on the key's workspace in the Claude Console. Without a key, past the cap or if Claude doesn't answer, the app matches words in the request and takes the best review score. `JUDGE_MODEL` picks a different Claude model. The startup line in the terminal says which is in use.
 
 ## Use Privy wallets instead
 

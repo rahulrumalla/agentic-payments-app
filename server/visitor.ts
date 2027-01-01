@@ -98,9 +98,9 @@ export class Visitor {
   }
 
   /** The request only says what to look for. The spend policies were set separately and nothing here can change them. */
-  async understand(judge?: Judge): Promise<UnderstandResult> {
+  async understand(judge?: () => Judge | undefined): Promise<UnderstandResult> {
     const run = this.#active('start')
-    const read = await understand(run.job, judge)
+    const read = await understand(run.job, judge?.())
     run.likes = read.likes
     if (read.likes.length) run.step = 'understood'
     else run.stuck = true
@@ -249,9 +249,9 @@ export class Visitor {
   })
 
   /** Choosing costs the visitor nothing and signs nothing. */
-  async choose(judge?: Judge): Promise<ChoiceResult> {
+  async choose(judge?: () => Judge | undefined): Promise<ChoiceResult> {
     const run = this.#active('reviewed')
-    const choice = await choose(run.job, run.products, judge)
+    const choice = await choose(run.job, run.products, judge?.())
     run.pick = choice.pick
     run.step = 'chosen'
     return choice

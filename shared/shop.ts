@@ -28,10 +28,10 @@ export const TEMPLATES = [
   { id: 'christmas', label: 'Christmas', job: 'Find a Christmas present for my dad. He loves gardening, grilling and gadgets.' },
 ] as const
 export const JOB_MAX = 200
-/** What the visitor typed, on one line and without control characters. Null if there is nothing to go on, or too much. */
+/** What the visitor typed, on one line and without control or invisible characters. Null if there is nothing to go on, or too much. */
 export const cleanJob = (text: unknown) => {
   if (typeof text !== 'string') return null
-  const job = text.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim()
+  const job = text.replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, ' ').replace(/\p{Default_Ignorable_Code_Point}/gu, '').replace(/\s+/g, ' ').trim()
   return job.length >= 3 && job.length <= JOB_MAX ? job : null
 }
 
