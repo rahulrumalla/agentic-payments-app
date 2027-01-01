@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # The same wait as .npmrc. Security updates are not delayed by it.
+    cooldown:
+      default-days: 7
     groups:
       npm:
         patterns: ['*']
@@ -11,3 +14,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # The same wait as .npmrc. Security updates are not delayed by it.
+    cooldown:
+      default-days: 7

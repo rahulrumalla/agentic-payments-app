@@ -72,3 +72,9 @@ If the reply to a payment goes missing, the app looks for the payment on the net
 Visits, policies in use and limits are kept in memory, so they are forgotten when the server stops. Kept wallets are not. A visitor can start 5 wallets an hour. That matters when you put it online, not on your own computer.
 
 `npm test` and `npm run typecheck` check the code.
+
+## Dependencies
+
+Versions in `package.json` are exact and `package-lock.json` pins the rest, so install with `npm ci`. `.npmrc` stops install scripts from running and, with npm 11.10 or newer, skips versions published in the last 7 days. To take an urgent fix sooner, add `--min-release-age=0` to that one `npm install`.
+
+Every pull request is checked for known vulnerabilities, package signatures and committed secrets.
