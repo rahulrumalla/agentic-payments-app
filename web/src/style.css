@@ -4,7 +4,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/26px Inter,-apple-system,'Segoe UI',sans-serif}
-main{max-width:74rem;margin:0 auto;padding:12px 24px 64px;display:flex;flex-direction:column;gap:20px}
+main{max-width:74rem;margin:0 auto;padding:24px 24px 64px;display:flex;flex-direction:column;gap:20px}
 a{color:var(--accent-text)}a:hover{color:var(--ink)}
 h1,h2,p,ol,dl,dd{margin:0}
 h1{font:600 clamp(28px,4.4vw,40px)/1.15 var(--display);letter-spacing:-.03em;text-wrap:balance}
@@ -210,9 +210,8 @@ a.see:hover{background:var(--hover);color:var(--ink)}
 .technical{border-top:1px solid var(--line);padding:6px 20px;max-height:20rem;overflow-y:auto;flex:none}
 .technical>.mono{display:flex;flex-direction:column;gap:12px;font-size:11.5px;line-height:18px;padding-bottom:10px}
 
-.demo{padding:2px 12px;border-radius:999px;font-size:13px;color:var(--muted);box-shadow:var(--ring)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px}
-.account{position:relative;z-index:5;flex:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:16px}.lede{grid-column:1/-1}
+.account{position:relative;z-index:5;margin-top:3px;font-size:14px}
 .purse{position:relative;gap:8px;min-height:40px;padding:0 14px 0 10px;background:var(--surface);box-shadow:var(--ring);font-variant-numeric:tabular-nums}
 .purse:hover,.purse[aria-expanded=true]{background:var(--hover)}.purse .art{width:24px;height:24px}.purse .art g{stroke-width:1.25px}.purse span{color:var(--muted);font-weight:400}
 .purse i{position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--success);border:2px solid var(--bg)}

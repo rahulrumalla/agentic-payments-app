@@ -66,13 +66,10 @@ export function App() {
   return (
     <main>
       <header className="top">
-        <span className="demo">Test money only</span>
-        <Account session={session} balance={balance} agentMaySpend={mayStillSpend} moves={moves} onRevoke={over && !run.ended && !run.stopping ? () => void agent.letGo() : undefined} busy={busy} keepAppId={config?.keepAppId ?? null} kept={kept} onKept={onKept} onLeft={() => { setKept(null); agent.forget() }} />
-      </header>
-      <div>
         <h1>Meet Eve, <span>your AI shopping agent</span></h1>
+        <Account session={session} balance={balance} agentMaySpend={mayStillSpend} moves={moves} onRevoke={over && !run.ended && !run.stopping ? () => void agent.letGo() : undefined} busy={busy} keepAppId={config?.keepAppId ?? null} kept={kept} onKept={onKept} onLeft={() => { setKept(null); agent.forget() }} />
         <p className="lede">Tell {AGENT} who it's for and set a budget. She can't break your rules.</p>
-      </div>
+      </header>
 
       <div className="cols">
         <section className="card brief" aria-label="Your job">
