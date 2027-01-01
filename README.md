@@ -53,6 +53,14 @@ It makes a signing key for the agent and saves it in `.env`. Visitors then see "
 
 Keep `AGENT_SIGNER_KEY` secret and don't lose it: without it, the agent can no longer pay from kept wallets.
 
+## Keep your keys in Proton Pass
+
+`.env` can hold [Proton Pass references](https://protonpass.github.io/pass-cli/commands/contents/secret-references) instead of keys:
+
+    ANTHROPIC_API_KEY="pass://Vault/Item/field"
+
+The commands stay the same. With the Proton Pass CLI installed and signed in, `npm start`, `npm run dev` and the two setup commands fetch the real keys, and only the server or setup script gets them, not the build. `npm run setup:keep` then saves the key it makes in the vault that `PRIVY_APP_SECRET` is in. When you put the app online, set the keys in your host's own settings.
+
 ## How it fits together
 
 - `web/` has the screens: what you want, guardrails and receipt on the left (`Intent.tsx`, `Guardrails.tsx`, `Receipt.tsx`), the agent on the right (`Copilot.tsx`). `web/src/engines.ts` makes the payment steps; another way to pay would be another engine there.
