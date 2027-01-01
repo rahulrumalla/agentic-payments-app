@@ -1,5 +1,7 @@
 /* Colours, type, spacing and radii come from the design system. */
 :root{color-scheme:light dark;--bg:light-dark(#f8f8f5,#141412);--surface:light-dark(#fff,#20201d);--ink:light-dark(#1d1d1b,#ececea);--muted:light-dark(#62625c,#a3a39c);--line:light-dark(#e0e0d8,#3a3a35);--accent:light-dark(#f2b705,#fc3);--accent-hover:light-dark(#dca600,#ffd75c);--accent-text:light-dark(#7a5b00,#fc3);--on-accent:#1d1d1b;--hover:light-dark(#efefea,#2a2a26);--selected:light-dark(#fcefc2,#3d3514);--control:light-dark(#85857d,#77776f);--success:light-dark(#1d6b3f,#6fcf97);--warning:light-dark(#b0390c,#ff8a5c);--stage:light-dark(#1d1d1b,#0b0b0a);--gold:#fc3;--display:'Bricolage Grotesque Variable',Inter,system-ui,sans-serif;--mono:'SF Mono',Monaco,'Cascadia Code',Consolas,monospace;--out:cubic-bezier(.23,1,.32,1);--r-s:8px;--r-m:12px;--r-l:20px;--ring:inset 0 0 0 1px var(--line);--shadow:light-dark(0 0 0 1px #1d1d1b12,0 0 0 1px #ffffff14),light-dark(0 1px 2px #1d1d1b0a,0 1px 2px #0004),light-dark(0 12px 32px -16px #1d1d1b26,0 12px 32px -16px #000a)}
+/* A choice made in the wallet menu wins over the device's setting. */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/26px Inter,-apple-system,'Segoe UI',sans-serif}
 main{max-width:74rem;margin:0 auto;padding:12px 24px 64px;display:flex;flex-direction:column;gap:20px}
@@ -120,6 +122,8 @@ a.see:hover{background:var(--hover);color:var(--ink)}
 .art.alt{--a:light-dark(#fff,#57512f);--b:var(--gold)}
 .art g{stroke:var(--s);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .art .a{fill:var(--a)}.art .b{fill:var(--b)}.art .k{fill:var(--s)}
+/* Whatever sits on marigold is drawn in ink: a light line on it all but disappears. `on` marks details laid over the marigold part. */
+.art:not(.alt) :is(.a,.on),.art.alt .b{stroke:var(--on-accent)}.art:not(.alt) .k.on{fill:var(--on-accent)}
 .shelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .shelf .t{aspect-ratio:1.18;border-radius:var(--r-m);background:var(--bg);display:grid;place-items:center;transition:opacity .5s ease,transform .5s var(--out)}
 .shelf.many .t{aspect-ratio:auto;height:49px}.shelf .t svg{width:70%;height:78%}.shelf .out{opacity:.1;transform:scale(.82)}
@@ -211,6 +215,8 @@ a.see:hover{background:var(--hover);color:var(--ink)}
 .panel .rules li{border-top:0;border-bottom:1px solid var(--line);min-height:48px;flex-wrap:nowrap}
 .panel .rules small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
 .panel .rules .sec{min-height:34px;padding:4px 12px}
+.appearance{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.appearance .seg button{min-height:32px;padding:2px 14px}
 .bought ul{list-style:none;margin:0;padding:0}
 .panel .menu button{font-weight:600}.panel .menu small{font-weight:400;font-size:12px;line-height:18px}
 .panel .keep{padding-top:12px;border-top:1px solid var(--line)}

@@ -23,6 +23,8 @@ Open the same address. The page updates as you save, and the app restarts when a
 - **Budget:** $10, $40, $100 or $200, fee included. $10 is too little for anything in the shop, which shows what happens then.
 - **Ask me before buying:** every time, only above an amount, or never.
 
+- **Light or dark:** in the wallet menu. It follows the device until picked, and the pick is remembered in the browser.
+
 The budget and the asking rule are remembered in the browser, and are locked while the agent works. The request only steers which present is picked: it can't change a policy, the approval or who gets paid. Hardening it further against prompt injection is still to do.
 
 ## Let Claude read the request and pick the present

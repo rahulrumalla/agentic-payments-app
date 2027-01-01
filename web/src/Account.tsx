@@ -3,6 +3,7 @@ import type { Balance, Job, Kept, Session } from '../../shared/api.ts'
 import { CATALOG } from '../../shared/catalog.ts'
 import { AGENT } from '../../shared/shop.ts'
 import { post } from './engines.ts'
+import { Appearance } from './Appearance.tsx'
 import { Art } from './art.tsx'
 import { Icon } from './icons.tsx'
 
@@ -131,6 +132,7 @@ export function Account({ session, balance, agentMaySpend, onRevoke, moves, busy
             <Keep appId={keepAppId} hasWallet={session !== null} busy={busy} kept={kept} onKept={onKept} onLeft={onLeft} onProblem={() => setOpen(true)} />
           </Suspense>
         )}
+        <Appearance />
       </section>
     </div>
   )
