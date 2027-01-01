@@ -6,13 +6,13 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "PORT=8788 node --watch server/dev.ts & vite",
+    "dev": "PORT=8788 node server/with-keys.ts node --watch server/dev.ts & vite",
     "build": "vite build",
-    "start": "vite build && node --env-file-if-exists=.env server/main.ts",
-    "setup:privy": "node --env-file-if-exists=.env server/setup-privy.ts",
+    "start": "vite build && node server/with-keys.ts node --env-file-if-exists=.env server/main.ts",
+    "setup:privy": "node server/with-keys.ts node --env-file-if-exists=.env server/setup-privy.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "setup:keep": "node --env-file-if-exists=.env server/setup-keep.ts"
+    "setup:keep": "node server/with-keys.ts node --env-file-if-exists=.env server/setup-keep.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

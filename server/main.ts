@@ -2,8 +2,10 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app.ts'
 import { judgeFromEnv } from './judge.ts'
 import { createLedger } from './ledger.ts'
+import { checkKeys } from './secrets.ts'
 import { walletsFromEnv } from './wallets.ts'
 
+checkKeys()
 const production = process.env.NODE_ENV === 'production'
 const ledger = createLedger(process.env.AGENT_FILE ?? 'data/agent.json')
 const wallets = walletsFromEnv(process.env, ledger)
