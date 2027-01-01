@@ -1,0 +1,49 @@
+{
+  "name": "agentic-payments-app",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "PORT=8788 node --watch server/dev.ts & vite",
+    "build": "vite build",
+    "start": "vite build && node --env-file-if-exists=.env server/main.ts",
+    "setup:privy": "node --env-file-if-exists=.env server/setup-privy.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "setup:keep": "node --env-file-if-exists=.env server/setup-keep.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@hono/node-server": "^2.2.0",
+    "@privy-io/node": "^0.43.0",
+    "hono": "^4.13.28",
+    "mppx": "^0.24.3",
+    "viem": "^2.58.19"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource/inter": "^6.0.1",
+    "@privy-io/react-auth": "^3.54.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "overrides": {
+    "@privy-io/node": {
+      "@solana/kit": ">=5.1.0"
+    },
+    "es-toolkit": "^1.53.1",
+    "semver": "^7.8.6",
+    "@reown/appkit-wallet": {
+      "zod": "^4.6.6"
+    },
+    "ws@8": "^8.23.4"
+  }
+}
