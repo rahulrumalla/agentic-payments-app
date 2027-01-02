@@ -5,7 +5,10 @@ type Theme = 'light' | 'dark'
 
 const dark = () => matchMedia('(prefers-color-scheme: dark)')
 /** The theme picked here, or the device's until one is picked. `public/theme.js` applies it on load. */
-const current = () => (document.documentElement.dataset.theme as Theme | undefined) ?? (dark().matches ? 'dark' : 'light')
+const current = (): Theme => {
+  const { classList } = document.documentElement
+  return classList.contains('dark') ? 'dark' : classList.contains('light') ? 'light' : dark().matches ? 'dark' : 'light'
+}
 
 export function Appearance() {
   const [theme, setTheme] = useState<Theme>(current)
@@ -16,7 +19,8 @@ export function Appearance() {
     return () => device.removeEventListener('change', follow)
   }, [])
   const pick = (next: Theme) => {
-    document.documentElement.dataset.theme = next
+    document.documentElement.classList.remove('light', 'dark')
+    document.documentElement.classList.add(next)
     try { localStorage.setItem('theme', next) } catch {}
     setTheme(next)
   }
