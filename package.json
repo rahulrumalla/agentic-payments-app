@@ -26,6 +26,7 @@
     "@fontsource-variable/bricolage-grotesque": "6.0.2",
     "@fontsource/inter": "6.0.1",
     "@privy-io/react-auth": "3.54.0",
+    "@rahulrumalla/design-system": "github:rahulrumalla/design-system#d16b6f4cb43ce2889f22f7316abb9f75ca4e6c3c",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
