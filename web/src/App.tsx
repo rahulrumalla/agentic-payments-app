@@ -89,7 +89,7 @@ export function App() {
             </>
           )}
         </section>
-        <Copilot agent={agent} settings={settings} wallet={wallet} balance={balance} guard={config?.guard} onEdit={() => back('.brief .seg button[aria-pressed=true]')} onRewrite={() => back('#job')} />
+        <Copilot agent={agent} settings={settings} wallet={wallet} balance={balance} guard={config?.guard} onEdit={() => back('.brief .seg input:checked')} onRewrite={() => back('#job')} />
       </div>
 
       <footer>
